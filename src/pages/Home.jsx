@@ -1,20 +1,12 @@
 import MovieCard from "../components/moviecard";
 import { useEffect, useState } from "react";
 import "../css/Home.css";
-import { searchMovies } from "../services/api";
+import { getPopularMovies, searchMovies } from "../services/api";
 
-const fallbackMovies = [
-  { id: 1, title: "john wick", release_date: "24-01-1938" },
-  { id: 2, title: "jonny jonny", release_date: "2-04-1938" },
-  { id: 3, title: "millionaire", release_date: "44-03-1938" },
-  { id: 11, title: "golden days", release_date: "4-02-1938" },
-  { id: 4, title: "yes sir", release_date: "5-06-1938" },
-];
-
-function Home() {
+function Home({ favorites, onToggleFavorite }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [movies, setMovies] = useState(fallbackMovies);
-  const [isLoading, setIsLoading] = useState(false);
+  const [movies, setMovies] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -23,14 +15,14 @@ function Home() {
     const loadInitialMovies = async () => {
       setIsLoading(true);
       try {
-        const results = await searchMovies("John Wick");
-        if (isMounted && results.length > 0) {
+        const results = await getPopularMovies();
+        if (isMounted) {
           setMovies(results);
         }
       } catch (loadError) {
         console.error("Initial movie load failed:", loadError);
         if (isMounted) {
-          setError("Could not load recommendations. Showing sample movies.");
+          setError(loadError instanceof Error ? loadError.message : "Could not load movies.");
         }
       } finally {
         if (isMounted) {
@@ -69,30 +61,71 @@ function Home() {
 
   return (
     <div className="home">
-      <form onSubmit={search} className="search-form">
-        <input
-          type="text"
-          placeholder="search for Movies..."
-          className="search-input"
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            setError("");
-          }}
-        ></input>
-        <button type="submit" className="search-btn" disabled={isLoading}>
-          {isLoading ? "Searching..." : "Search"}
-        </button>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      <div className="movies-grid">
-        {movies.map((movie) => (
-          <MovieCard movie={movie} key={movie.id} />
-        ))}
-      </div>
-      {!isLoading && !error && movies.length === 0 && (
-        <p>Search for a movie to get recommendations.</p>
-      )}
+      <section className="hero">
+        <p className="eyebrow">YOUR NEXT FAVORITE FILM</p>
+        <h1>Find your <span>next watch.</span></h1>
+        <p className="hero-copy">Explore what’s popular or search for a movie you love.</p>
+        <form onSubmit={search} className="search-form" role="search">
+          <label className="visually-hidden" htmlFor="movie-search">Search movies</label>
+          <input
+            id="movie-search"
+            type="search"
+            placeholder="Search movie titles..."
+            className="search-input"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setError("");
+            }}
+          />
+          <button type="submit" className="search-button" disabled={isLoading}>
+            {isLoading ? "Searching..." : "Search"}
+          </button>
+        </form>
+      </section>
+
+      <section className="results-section" aria-live="polite">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">{searchQuery.trim() ? "SEARCH RESULTS" : "HAND-PICKED FOR YOU"}</p>
+            <h2>{searchQuery.trim() ? "Movies matching your search" : "Popular right now"}</h2>
+          </div>
+          {!isLoading && movies.length > 0 && (
+            <span className="result-count">{movies.length} movies</span>
+          )}
+        </div>
+        {error && (
+          <div className="notice notice-error" role="alert">
+            <strong>We couldn’t load movies.</strong>
+            <span>{error}</span>
+            {(error.includes("TMDB_API_KEY") ||
+              error.includes("TMDB_ACCESS_TOKEN") ||
+              error.includes("TMDB rejected the credentials")) && (
+              <span className="setup-hint">
+                Check the TMDB API key in <code>.env.local</code>, then restart the app with{" "}
+                <code>npm run dev</code>.
+              </span>
+            )}
+          </div>
+        )}
+        {isLoading ? (
+          <p className="status-message" role="status">Finding movies for you...</p>
+        ) : (
+          <div className="movies-grid">
+            {movies.map((movie) => (
+              <MovieCard
+                movie={movie}
+                key={movie.id}
+                isFavorite={favorites.some((favorite) => favorite.id === movie.id)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        )}
+        {!isLoading && !error && movies.length === 0 && (
+          <p className="status-message">No movies found. Try another title.</p>
+        )}
+      </section>
     </div>
   );
 }

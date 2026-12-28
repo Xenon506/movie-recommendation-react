@@ -1,22 +1,13 @@
-# React + Vite
+# Reel Scout
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Search popular movies, browse title results, and save favorites in your browser.
 
-## Running the app
+## Setup
 
-Copy `.env.example` to `.env.local` and set `TASTEDIVE_API_KEY` to your TasteDive API key. Start the API server with `npm run dev:api` and the frontend with `npm run dev` in separate terminals.
+1. Copy `.env.example` to `.env.local`.
+2. Replace the example value with your TMDB API key (v3). A TMDB API Read Access Token can also be used as `TMDB_ACCESS_TOKEN`.
+3. Run `npm run dev` and open the local URL printed by Vite.
 
-The API key is read by the local Node server and is not included in the frontend bundle. For deployment, route `/api` requests to the Node server.
+The development command starts both the Vite frontend and the local movie API. The credential stays on the server and is not included in the frontend bundle. You can also run the servers separately with `npm run dev:web` and `npm run dev:api`.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Without a TMDB credential, the site still loads and explains how to configure movie data. For deployment, route `/api` requests to the Node server and configure `TMDB_API_KEY` or `TMDB_ACCESS_TOKEN` on that server.

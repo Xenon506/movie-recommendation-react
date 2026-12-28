@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node --env-file-if-exists=.env.local scripts/dev.js",
+    "dev:web": "vite",
     "dev:api": "node --env-file-if-exists=.env.local server.js",
     "build": "vite build",
     "lint": "oxlint",
